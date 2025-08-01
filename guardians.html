@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardians - Old Age Home</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: #333;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 15px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0%;
+      height: 2px;
+      background: rgb(245, 204, 204);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      color: rgb(245, 204, 204);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 30px 0 20px;
+      color: #3f5165;
+      animation: fadeInText 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    .form-container {
+      width: 90%;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input {
+      margin-bottom: 10px;
+      padding: 10px;
+      width: 50%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      display: block;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px 10px 0 0;
+      background-color: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    .result {
+      width: 90%;
+      margin: 20px auto;
+      color: #333;
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    .result h3 {
+      margin-top: 20px;
+    }
+
+    .result ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .result ul li {
+      margin: 5px 0;
+    }
+
+    .result table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    .result th, .result td {
+      border: 1px solid #ddd;
+      padding: 12px 15px;
+      text-align: center;
+    }
+
+    .result th {
+      background-color: #3f5165;
+      color: white;
+    }
+
+    @keyframes fadeInText {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInCard {
+      from { opacity: 0; transform: scale(1.05); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="welcome.html">Home</a>
+    <a href="residents.html">Residents</a>
+    <a href="guardians.html">Guardians</a>
+    <a href="staff.html">Staff</a>
+    <a href="room.html">Rooms</a>
+    <a href="medical.html">Medical Records</a>
+    <a href="manager.html">Manager</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<h2>Manage Guardians</h2>
+
+<div class="form-container">
+  <label for="gar_id">Guardian ID:</label>
+  <input type="number" id="gar_id" placeholder="Enter Guardian ID">
+
+  <label for="gar_name">Guardian Name:</label>
+  <input type="text" id="gar_name" placeholder="Enter Guardian Name">
+
+  <label for="relation">Relation:</label>
+  <input type="text" id="relation" placeholder="Enter Relation">
+
+  <label for="email">Email:</label>
+  <input type="email" id="email" placeholder="Enter Email">
+
+  <label for="contact_no">Contact Number:</label>
+  <input type="text" id="contact_no" placeholder="Enter Contact Number">
+
+  <label for="address">Address:</label>
+  <input type="text" id="address" placeholder="Enter Address">
+
+  <label for="Res_id">Resident ID:</label>
+  <input type="number" id="Res_id" placeholder="Enter Resident ID">
+
+  <button onclick="addGuardian()">Add</button>
+  <button onclick="updateGuardian()">Update</button>
+  <button onclick="deleteGuardian()">Delete</button>
+  <button onclick="viewGuardians()">View</button>
+</div>
+
+<div class="result" id="resultDisplay"></div>
+
+<script>
+  function addGuardian() {
+    const body = {
+      gar_id: +document.getElementById('gar_id').value,
+      gar_name: document.getElementById('gar_name').value,
+      relation: document.getElementById('relation').value,
+      email: document.getElementById('email').value,
+      contact_no: document.getElementById('contact_no').value,
+      address: document.getElementById('address').value,
+      Res_id: +document.getElementById('Res_id').value
+    };
+    if (Object.values(body).some(v => !v)) {
+      return alert('Please fill all fields!');
+    }
+    fetch('http://localhost:3000/guardians', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+    .then(r => r.json())
+    .then(j => alert(j.message))
+    .catch(e => alert('Error: ' + e.message));
+  }
+
+  function updateGuardian() {
+    const id = document.getElementById('gar_id').value;
+    if (!id) return alert('Enter Guardian ID to update');
+    const body = {
+      gar_name: document.getElementById('gar_name').value,
+      relation: document.getElementById('relation').value,
+      email: document.getElementById('email').value,
+      contact_no: document.getElementById('contact_no').value,
+      address: document.getElementById('address').value,
+      Res_id: +document.getElementById('Res_id').value
+    };
+    fetch(`http://localhost:3000/guardians/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+    .then(r => r.json())
+    .then(j => alert(j.message))
+    .catch(e => alert('Error: ' + e.message));
+  }
+
+  function deleteGuardian() {
+    const id = document.getElementById('gar_id').value;
+    if (!id) return alert('Enter Guardian ID to delete');
+    fetch(`http://localhost:3000/guardians/${id}`, { method: 'DELETE' })
+    .then(r => r.json())
+    .then(j => alert(j.message))
+    .catch(e => alert('Error: ' + e.message));
+  }
+
+  function viewGuardians() {
+    const resId = document.getElementById('Res_id').value;
+    if (!resId) return alert('Enter Resident ID to view');
+    fetch(`http://localhost:3000/guardians/resident/${resId}`)
+      .then(r => {
+        if (!r.ok) throw new Error('No data found');
+        return r.json();
+      })
+      .then(data => {
+        const d = document.getElementById('resultDisplay');
+        if (!data.length) {
+          return d.innerHTML = '<p>No guardians or resident found for that ID.</p>';
+        }
+        const { residentId, residentName, residentDob, residentAdmission, residentGender } = data[0];
+        let html = `
+          <h3>Resident Details</h3>
+          <ul>
+            <li><strong>ID:</strong> ${residentId}</li>
+            <li><strong>Name:</strong> ${residentName}</li>
+            <li><strong>DOB:</strong> ${residentDob}</li>
+            <li><strong>Admission:</strong> ${residentAdmission}</li>
+            <li><strong>Gender:</strong> ${residentGender}</li>
+          </ul>
+          <h3>Guardians</h3>
+          <table>
+            <tr><th>ID</th><th>Name</th><th>Relation</th><th>Email</th><th>Phone</th><th>Address</th></tr>`;
+        data.forEach(g => {
+          html += `
+            <tr>
+              <td>${g.guardianId}</td>
+              <td>${g.guardianName}</td>
+              <td>${g.guardianRelation}</td>
+              <td>${g.guardianEmail}</td>
+              <td>${g.guardianPhone}</td>
+              <td>${g.guardianAddress}</td>
+            </tr>`;
+        });
+        html += '</table>';
+        d.innerHTML = html;
+      })
+      .catch(err => {
+        document.getElementById('resultDisplay').innerHTML =
+          `<p style="color:red;">${err.message}</p>`;
+      });
+  }
+</script>
+
+</body>
+</html>

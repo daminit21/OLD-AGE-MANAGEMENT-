@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Records - Old Age Home</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: #333; /* Changed to match the color scheme */
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 15px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0%;
+      height: 2px;
+      background: rgb(245, 204, 204); /* Lighter color for underline effect */
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      color: rgb(245, 204, 204); /* Lighter color on hover */
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 30px 0 20px;
+      color: #3f5165; /* Matching color scheme */
+      animation: fadeInText 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    .form-container, .search-container {
+      width: 90%;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input {
+      margin-bottom: 10px;
+      padding: 10px;
+      width: 50%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      display: block;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px 10px 0 0;
+      background-color: #333; /* Matching button color */
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #555; /* Slightly darker shade on hover */
+    }
+
+    .result {
+      width: 90%;
+      margin: 20px auto;
+      text-align: center;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInText {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInCard {
+      from { opacity: 0; transform: scale(1.05); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="welcome.html">Home</a>
+    <a href="residents.html">Residents</a>
+    <a href="guardians.html">Guardians</a>
+    <a href="staff.html">Staff</a>
+    <a href="room.html">Rooms</a>
+    <a href="medical.html">Medical Records</a>
+    <a href="manager.html">Manager</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<h2>Manage Medical Records</h2>
+
+<div class="form-container">
+  <label for="record_id">Record ID (For Update/Delete):</label>
+  <input type="number" id="record_id" placeholder="Enter Record ID">
+
+  <label for="doctor_name">Doctor Name:</label>
+  <input type="text" id="doctor_name" placeholder="Enter Doctor Name">
+
+  <label for="perviou_checkup">Previous Checkup Date:</label>
+  <input type="date" id="perviou_checkup">
+
+  <label for="next_checkup">Next Checkup Date:</label>
+  <input type="date" id="next_checkup">
+
+  <label for="disease">Disease:</label>
+  <input type="text" id="disease" placeholder="Enter Disease">
+
+  <label for="Res_id">Resident ID:</label>
+  <input type="number" id="Res_id" placeholder="Enter Resident ID">
+
+  <button onclick="addMedical()">Add</button>
+  <button onclick="updateMedical()">Update</button>
+  <button onclick="deleteMedical()">Delete</button>
+</div>
+
+<div class="search-container">
+  <label for="searchRecordId">Search Medical Record by ID:</label>
+  <input type="text" id="searchRecordId" placeholder="Enter Record ID">
+  <button onclick="searchMedical()">Search</button>
+</div>
+
+<div class="result" id="resultDisplay"></div>
+
+<script>
+  function addMedical() {
+    const data = {
+      record_id: document.getElementById('record_id').value,
+      doctor_name: document.getElementById('doctor_name').value,
+      perviou_checkup: document.getElementById('perviou_checkup').value,
+      next_checkup: document.getElementById('next_checkup').value,
+      disease: document.getElementById('disease').value,
+      Res_id: document.getElementById('Res_id').value
+    };
+    if (!data.record_id || !data.doctor_name || !data.perviou_checkup || !data.next_checkup || !data.disease || !data.Res_id) {
+      alert('Please fill all fields!');
+      return;
+    }
+    fetch('http://localhost:3000/medical', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message))
+    .catch(err => alert('Error: ' + err));
+  }
+
+  function updateMedical() {
+    const record_id = document.getElementById('record_id').value;
+    if (!record_id) { alert('Please enter Record ID for update!'); return; }
+    const data = {
+      doctor_name: document.getElementById('doctor_name').value,
+      perviou_checkup: document.getElementById('perviou_checkup').value,
+      next_checkup: document.getElementById('next_checkup').value,
+      disease: document.getElementById('disease').value,
+      Res_id: document.getElementById('Res_id').value
+    };
+    fetch(`http://localhost:3000/medical/${record_id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message))
+    .catch(err => alert('Error: ' + err));
+  }
+
+  function deleteMedical() {
+    const record_id = document.getElementById('record_id').value;
+    if (!record_id) { alert('Please enter Record ID for deletion!'); return; }
+    fetch(`http://localhost:3000/medical/${record_id}`, { method: 'DELETE' })
+    .then(res => res.json())
+    .then(data => alert(data.message))
+    .catch(err => alert('Error: ' + err));
+  }
+
+  function searchMedical() {
+    const record_id = document.getElementById('searchRecordId').value;
+    if (!record_id) { alert('Please enter Record ID to search!'); return; }
+    fetch(`http://localhost:3000/medical/${record_id}`)
+    .then(res => {
+      if (!res.ok) throw new Error('Record Not Found!');
+      return res.json();
+    })
+    .then(data => {
+      document.getElementById('resultDisplay').innerHTML = `
+        <p><strong>Record ID:</strong> ${data.record_id}</p>
+        <p><strong>Doctor:</strong> ${data.doctor_name}</p>
+        <p><strong>Previous Checkup:</strong> ${data.perviou_checkup}</p>
+        <p><strong>Next Checkup:</strong> ${data.next_checkup}</p>
+        <p><strong>Disease:</strong> ${data.disease}</p>
+        <p><strong>Resident ID:</strong> ${data.Res_id}</p>`;
+    })
+    .catch(err => document.getElementById('resultDisplay').innerHTML = `<p style="color:red;">${err.message}</p>`);
+  }
+</script>
+
+</body>
+</html>

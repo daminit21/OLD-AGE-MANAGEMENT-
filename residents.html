@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Residents & Guardians</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: #333;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 15px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0%;
+      height: 2px;
+      background: rgb(245, 204, 204);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      color: rgb(245, 204, 204);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 30px 0 20px;
+      color: #3f5165;
+      animation: fadeInText 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    .form-container {
+      width: 90%;
+      max-width: 800px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input, select {
+      margin-bottom: 10px;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      display: block;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px 10px 0 0;
+      background-color: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    @keyframes fadeInText {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInCard {
+      from { opacity: 0; transform: scale(1.05); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .result {
+      width: 90%;
+      margin: 20px auto;
+      text-align: center;
+    }
+
+    .result p {
+      font-size: 16px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="welcome.html">Home</a>
+    <a href="residents.html">Residents</a>
+    <a href="guardians.html">Guardians</a>
+    <a href="staff.html">Staff</a>
+    <a href="room.html">Rooms</a>
+    <a href="medical.html">Medical Records</a>
+    <a href="manager.html">Manager</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<h2>Manage Residents and Guardians</h2>
+
+<div class="form-container">
+  <label for="res_id">Resident ID</label>
+  <input type="number" id="res_id" />
+
+  <label for="res_name">Resident Name</label>
+  <input type="text" id="res_name" />
+
+  <label for="age">Age</label>
+  <input type="number" id="age" />
+
+  <label for="dob">Date of Birth</label>
+  <input type="date" id="dob" />
+
+  <label for="admission_date">Admission Date</label>
+  <input type="date" id="admission_date" />
+
+  <label for="gender">Gender</label>
+  <select id="gender">
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <hr style="margin: 20px 0;">
+
+  <label for="gar_name">Guardian Name</label>
+  <input type="text" id="gar_name" />
+
+  <label for="relation">Relation</label>
+  <input type="text" id="relation" />
+
+  <label for="email">Email</label>
+  <input type="email" id="email" />
+
+  <label for="contact_no">Contact No</label>
+  <input type="text" id="contact_no" />
+
+  <label for="address">Address</label>
+  <input type="text" id="address" />
+
+  <button onclick="addResidentAndGuardian()">Add</button>
+  <button onclick="updateResidentAndGuardian()">Update</button>
+  <button onclick="deleteResidentAndGuardian()">Delete</button>
+</div>
+
+<div class="result" id="resultDisplay"></div>
+
+<script>
+  function getFormData() {
+    return {
+      res_id: document.getElementById("res_id").value,
+      res_name: document.getElementById("res_name").value,
+      age: document.getElementById("age").value,
+      dob: document.getElementById("dob").value,
+      admission_date: document.getElementById("admission_date").value,
+      gender: document.getElementById("gender").value,
+      gar_name: document.getElementById("gar_name").value,
+      relation: document.getElementById("relation").value,
+      email: document.getElementById("email").value,
+      contact_no: document.getElementById("contact_no").value,
+      address: document.getElementById("address").value
+    };
+  }
+
+  function addResidentAndGuardian() {
+    const data = getFormData();
+    fetch("http://localhost:3000/residents_guardians", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => alert(res.message))
+    .catch(err => alert("Error: " + err));
+  }
+
+  function updateResidentAndGuardian() {
+    const data = getFormData();
+    fetch(`http://localhost:3000/residents_guardians/${data.res_id}`, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => alert(res.message))
+    .catch(err => alert("Error: " + err));
+  }
+
+  function deleteResidentAndGuardian() {
+    const res_id = document.getElementById("res_id").value;
+    if (!res_id) {
+      alert("Please provide Resident ID.");
+      return;
+    }
+    fetch(`http://localhost:3000/residents_guardians/${res_id}`, {
+      method: "DELETE"
+    })
+    .then(r => r.json())
+    .then(res => alert(res.message))
+    .catch(err => alert("Error: " + err));
+  }
+</script>
+
+</body>
+</html>

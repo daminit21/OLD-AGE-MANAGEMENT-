@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manager - Old Age Home</title>
+  <style>
+    body { background: #f0f8ff; font-family: Arial, sans-serif; margin: 0; padding: 0; }
+    header { background: #333; padding: 20px; text-align: center; color: rgb(245, 204, 204); font-size: 28px; font-weight: bold; }
+    nav { display: flex; justify-content: flex-end; background: #333; padding: 10px; }
+    nav a { margin: 0 15px; text-decoration: none; color: white; font-weight: bold; }
+    nav a:hover { text-decoration: underline; }
+    h2 { text-align: center; margin: 20px; color: #3f5165; }
+    .form-container, .search-container { width: 90%; margin: 20px auto; background: #e3efff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    label { display: block; margin: 10px 0 5px; font-weight: bold; }
+    input { margin-bottom: 10px; padding: 10px; width: 50%; border: 1px solid #ccc; border-radius: 5px; display: block; }
+    button { padding: 10px 20px; margin: 10px 10px 0 0; background-color: #333; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    button:hover { background-color: #555; }
+    .result { text-align: center; margin-top: 20px; color: #333; }
+  </style>
+</head>
+<body>
+
+<header>Old Age Home</header>
+<nav>
+  <a href="welcome.html">Home</a>
+  <a href="residents.html">Residents</a>
+  <a href="guardians.html">Guardians</a>
+  <a href="staff.html">Staff</a>
+  <a href="room.html">Rooms</a>
+  <a href="medical.html">Medical Records</a>
+  <a href="manager.html">Manager</a>
+  <a href="login.html">Login</a>
+</nav>
+
+<h2>Manage Manager Records</h2>
+
+<div class="form-container">
+  <label for="Manager_id">Manager ID (For Update/Delete):</label>
+  <input type="number" id="Manager_id" placeholder="Enter Manager ID">
+
+  <label for="Man_Name">Manager Name:</label>
+  <input type="text" id="Man_Name" placeholder="Enter Name">
+
+  <label for="e_mail">Email:</label>
+  <input type="email" id="e_mail" placeholder="Enter Email">
+
+  <label for="contact">Contact Number:</label>
+  <input type="text" id="contact" placeholder="Enter Contact">
+
+  <button onclick="addManager()">Add</button>
+  <button onclick="updateManager()">Update</button>
+  <button onclick="deleteManager()">Delete</button>
+</div>
+
+<div class="search-container">
+  <label for="searchManagerId">Search Manager by ID:</label>
+  <input type="number" id="searchManagerId" placeholder="Enter Manager ID">
+  <button onclick="searchManager()">Search</button>
+</div>
+
+<div class="result" id="resultDisplay"></div>
+
+<script>
+  function addManager() {
+    const data = {
+      Manager_id: document.getElementById('Manager_id').value,
+      Man_Name: document.getElementById('Man_Name').value,
+      e_mail: document.getElementById('e_mail').value,
+      contact: document.getElementById('contact').value
+    };
+
+    if (!data.Manager_id || !data.Man_Name || !data.e_mail || !data.contact) {
+      alert('Please fill all fields!');
+      return;
+    }
+
+    fetch('http://localhost:3000/managers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message))
+    .catch(err => alert('Error: ' + err));
+  }
+
+  function updateManager() {
+    const id = document.getElementById('Manager_id').value;
+    if (!id) { alert('Please enter Manager ID for update!'); return; }
+
+    const data = {
+      Man_Name: document.getElementById('Man_Name').value,
+      e_mail: document.getElementById('e_mail').value,
+      contact: document.getElementById('contact').value
+    };
+
+    fetch(`http://localhost:3000/managers/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message))
+    .catch(err => alert('Error: ' + err));
+  }
+
+  function deleteManager() {
+    const id = document.getElementById('Manager_id').value;
+    if (!id) { alert('Please enter Manager ID for deletion!'); return; }
+
+    fetch(`http://localhost:3000/managers/${id}`, { method: 'DELETE' })
+    .then(res => res.json())
+    .then(data => alert(data.message))
+    .catch(err => alert('Error: ' + err));
+  }
+
+  function searchManager() {
+    const id = document.getElementById('searchManagerId').value;
+    if (!id) { alert('Please enter Manager ID to search!'); return; }
+
+    fetch(`http://localhost:3000/managers/${id}`)
+    .then(res => {
+      if (!res.ok) throw new Error('Manager Not Found!');
+      return res.json();
+    })
+    .then(data => {
+      document.getElementById('resultDisplay').innerHTML =
+        `ID: ${data.Manager_id}<br>Name: ${data.Man_Name}<br>Email: ${data.e_mail}<br>Contact: ${data.contact}`;
+    })
+    .catch(err => document.getElementById('resultDisplay').innerHTML = err.message);
+  }
+</script>
+
+</body>
+</html>

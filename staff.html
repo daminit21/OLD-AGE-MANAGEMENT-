@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff - Old Age Home</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: #333;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 15px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0%;
+      height: 2px;
+      background: rgb(245, 204, 204);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      color: rgb(245, 204, 204);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 30px 0 20px;
+      color: #3f5165;
+      animation: fadeInText 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    .form-container, .search-container {
+      width: 90%;
+      max-width: 800px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input, select {
+      margin-bottom: 10px;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      display: block;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px 10px 0 0;
+      background-color: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    table {
+      width: 90%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #3f5165;
+      color: white;
+    }
+
+    .attendance {
+      padding: 6px 12px;
+      background: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .3s, transform .2s;
+    }
+
+    .attendance.checked {
+      background: #28a745;
+    }
+
+    @keyframes fadeInText {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInCard {
+      from { opacity: 0; transform: scale(1.05); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="welcome.html">Home</a>
+    <a href="residents.html">Residents</a>
+    <a href="guardians.html">Guardians</a>
+    <a href="staff.html">Staff</a>
+    <a href="room.html">Rooms</a>
+    <a href="medical.html">Medical Records</a>
+    <a href="manager.html">Manager</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<h2>Manage Staff & Attendance</h2>
+
+<div class="form-container">
+  <label for="staffId">Staff ID</label>
+  <input type="number" id="staffId" placeholder="Enter Staff ID">
+
+  <label for="staffName">Name</label>
+  <input type="text" id="staffName" placeholder="Enter Name">
+
+  <label for="staffRole">Role</label>
+  <input type="text" id="staffRole" placeholder="Enter Role">
+
+  <label for="staffContact">Contact</label>
+  <input type="text" id="staffContact" placeholder="Enter Phone Number">
+
+  <label for="staffShift">Shift</label>
+  <select id="staffShift">
+    <option value="">Select Shift</option>
+    <option value="Morning">Morning</option>
+    <option value="Afternoon">Afternoon</option>
+    <option value="Night">Night</option>
+  </select>
+
+  <button onclick="addStaff()">Add</button>
+  <button onclick="updateStaff()">Update</button>
+  <button onclick="deleteStaff()">Delete</button>
+  <button onclick="loadStaff()">View All</button>
+</div>
+
+<div class="search-container">
+  <label for="searchStaffId">Search by Staff ID:</label>
+  <input type="number" id="searchStaffId" placeholder="Enter Staff ID">
+  <button onclick="searchStaff()">Search</button>
+</div>
+
+<div class="result" id="resultDisplay"></div>
+
+<script>
+  function loadStaff() {
+    fetch('http://localhost:3000/staff')
+      .then(r => r.json())
+      .then(data => renderTable(data))
+      .catch(e => alert('Error loading staff: ' + e));
+  }
+
+  function searchStaff() {
+    const id = document.getElementById('searchStaffId').value;
+    if (!id) return alert('Please enter Staff ID.');
+    fetch(`http://localhost:3000/staff/${id}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data) renderTable([data]);
+        else document.getElementById('resultDisplay').innerHTML = '<p>No staff found!</p>';
+      })
+      .catch(e => alert('Error: ' + e));
+  }
+
+  function renderTable(list) {
+    let html = '<table><tr>' +
+      '<th>ID</th><th>Name</th><th>Role</th><th>Contact</th><th>Shift</th>' +
+      '<th>Check‑In</th><th>Check‑Out</th></tr>';
+    list.forEach(s => {
+      html += `<tr>
+        <td>${s.id}</td>
+        <td>${s.name}</td>
+        <td>${s.role}</td>
+        <td>${s.contact}</td>
+        <td>${s.shift}</td>
+        <td><button id="inBtn_${s.id}" class="attendance" onclick="checkIn(${s.id})">Check‑In</button></td>
+        <td><button id="outBtn_${s.id}" class="attendance" onclick="checkOut(${s.id})">Check‑Out</button></td>
+      </tr>`;
+    });
+    html += '</table>';
+    document.getElementById('resultDisplay').innerHTML = html;
+  }
+
+  function addStaff() {
+    const body = {
+      id: +document.getElementById('staffId').value,
+      name: document.getElementById('staffName').value,
+      role: document.getElementById('staffRole').value,
+      contact: document.getElementById('staffContact').value,
+      shift: document.getElementById('staffShift').value
+    };
+    if (Object.values(body).some(v => !v)) return alert('Fill all fields!');
+    fetch('http://localhost:3000/staff', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
+    })
+    .then(r => r.json())
+    .then(j => { alert(j.message); loadStaff(); })
+    .catch(e => alert('Error: ' + e));
+  }
+
+  function updateStaff() {
+    const id = document.getElementById('staffId').value;
+    if (!id) return alert('Enter ID to update.');
+    const body = {
+      name: document.getElementById('staffName').value,
+      role: document.getElementById('staffRole').value,
+      contact: document.getElementById('staffContact').value,
+      shift: document.getElementById('staffShift').value
+    };
+    fetch(`http://localhost:3000/staff/${id}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
+    })
+    .then(r => r.json())
+    .then(j => { alert(j.message); loadStaff(); })
+    .catch(e => alert('Error: ' + e));
+  }
+
+  function deleteStaff() {
+    const id = document.getElementById('staffId').value;
+    if (!id) return alert('Enter ID to delete.');
+    fetch(`http://localhost:3000/staff/${id}`, { method: 'DELETE' })
+    .then(r => r.json())
+    .then(j => { alert(j.message); loadStaff(); })
+    .catch(e => alert('Error: ' + e));
+  }
+
+  function checkIn(id) {
+    fetch('http://localhost:3000/attendance/checkin', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ staffId:id })
+    })
+    .then(r => r.json())
+    .then(j => {
+      alert(j.message);
+      document.getElementById(`inBtn_${id}`).classList.add('checked');
+      document.getElementById(`inBtn_${id}`).innerText = '✅ Present';
+    })
+    .catch(e => alert('Check‑In error: ' + e));
+  }
+
+  function checkOut(id) {
+    fetch('http://localhost:3000/attendance/checkout', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ staffId:id })
+    })
+    .then(r => r.json())
+    .then(j => {
+      alert(j.message);
+      document.getElementById(`outBtn_${id}`).classList.add('checked');
+      document.getElementById(`outBtn_${id}`).innerText = '✅ Done';
+    })
+    .catch(e => alert('Check‑Out error: ' + e));
+  }
+</script>
+
+</body>
+</html>

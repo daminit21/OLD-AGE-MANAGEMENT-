@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Old Age Home - Login</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: rgba(235, 229, 229, 0.853);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .login-container {
+      background: #baadad;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 300px;
+    }
+    .login-container h2 {
+      margin-bottom: 25px;
+      color: #090808;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      color: #080808;
+      font-weight: bold;
+      text-align: left;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #5b5656;
+      border: none;
+      border-radius: 8px;
+      color: rgb(0, 0, 0);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #005f8a;
+    }
+    .forgot-password {
+      margin-top: 15px;
+      display: block;
+      color: rgb(0, 0, 0);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .forgot-password:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <h2>Login Page</h2>
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="Enter Username">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Enter Password">
+
+    <button type="button" onclick="login()">Login</button>
+    <a href="#" class="forgot-password">Forgot Password?</a>
+  </div>
+
+  <script>
+    function login() {
+      var username = document.getElementById('username').value;
+      var password = document.getElementById('password').value;
+
+      if (username && password) {
+        fetch('http://localhost:3000/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            window.location.href = 'welcome.html';
+          } else {
+            alert(data.message);
+          }
+        })
+        .catch(error => console.error('Error:', error));
+      } else {
+        alert('Please enter both username and password.');
+      }
+    }
+  </script>
+</body>
+</html>

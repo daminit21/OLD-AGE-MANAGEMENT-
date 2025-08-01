@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rooms - Old Age Home</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: #333;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 15px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0%;
+      height: 2px;
+      background: rgb(245, 204, 204);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover {
+      color: rgb(245, 204, 204);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 30px 0 20px;
+      color: #3f5165;
+      animation: fadeInText 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    .form-container, .search-container {
+      width: 90%;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input {
+      margin-bottom: 10px;
+      padding: 10px;
+      width: 50%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      display: block;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px 10px 0 0;
+      background-color: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    table {
+      width: 60%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      animation: fadeInCard 1.5s ease forwards;
+      opacity: 0;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #3f5165;
+      color: white;
+    }
+
+    @keyframes fadeInText {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInCard {
+      from { opacity: 0; transform: scale(1.05); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="welcome.html">Home</a>
+    <a href="residents.html">Residents</a>
+    <a href="guardians.html">Guardians</a>
+    <a href="staff.html">Staff</a>
+    <a href="room.html">Rooms</a>
+    <a href="medical.html">Medical Records</a>
+    <a href="manager.html">Manager</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<h2>Manage Rooms</h2>
+
+<div class="form-container">
+  <label for="room_no">Room Number:</label>
+  <input type="number" id="room_no" placeholder="Enter Room Number">
+
+  <label for="room_capacity">Room Capacity:</label>
+  <input type="number" id="room_capacity" placeholder="Enter Room Capacity">
+
+  <label for="current_occ">Current Occupancy:</label>
+  <input type="number" id="current_occ" placeholder="Enter Current Occupancy">
+
+  <label for="res_id">Resident ID (Optional):</label>
+  <input type="number" id="res_id" placeholder="Enter Resident ID (Optional)">
+
+  <button onclick="addRoom()">Add</button>
+  <button onclick="updateRoom()">Update</button>
+  <button onclick="deleteRoom()">Delete</button>
+</div>
+
+<div class="search-container">
+  <label for="search_room_no">Search Room by Number:</label>
+  <input type="text" id="search_room_no" placeholder="Enter Room Number">
+  <button onclick="searchRoom()">Search</button>
+</div>
+
+<div id="resultDisplay"></div>
+
+<table id="roomTable">
+  <thead>
+    <tr>
+      <th>Room No</th>
+      <th>Capacity</th>
+      <th>Current Occupancy</th>
+      <th>Resident ID</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+  function addRoom() {
+    const room_no = document.getElementById('room_no').value;
+    const room_capacity = document.getElementById('room_capacity').value;
+    const current_occ = document.getElementById('current_occ').value;
+    const res_id = document.getElementById('res_id').value;
+
+    console.log("Room No: ", room_no);
+    console.log("Room Capacity: ", room_capacity);
+    console.log("Current Occupancy: ", current_occ);
+    console.log("Resident ID: ", res_id);
+
+    if (!room_no || !room_capacity || !current_occ) {
+      alert('Please fill all required fields!');
+      return;
+    }
+
+    fetch('http://localhost:3000/room', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room_no, room_capacity, current_occ, res_id })
+    })
+    .then(response => response.json())
+    .then(data => {
+      alert(data.message);
+      clearRoomForm();
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Failed to add room.');
+    });
+  }
+
+
+
+  function updateRoom() {
+    const room_no = document.getElementById('room_no').value;
+    const room_capacity = document.getElementById('room_capacity').value;
+    const current_occ = document.getElementById('current_occ').value;
+    const res_id = document.getElementById('res_id').value;
+
+    if (!room_no || !room_capacity || !current_occ) {
+      alert('Please fill all fields!');
+      return;
+    }
+
+    fetch(`http://localhost:3000/room/${room_no}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room_no, room_capacity, current_occ, res_id })
+    })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.message);
+      loadRooms();
+    });
+  }
+
+  function deleteRoom() {
+    const room_no = document.getElementById('room_no').value;
+    if (!room_no) {
+      alert('Please enter the Room Number!');
+      return;
+    }
+
+    fetch(`http://localhost:3000/room/${room_no}`, { method: 'DELETE' })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message);
+        loadRooms();
+      });
+  }
+
+  function searchRoom() {
+    const room_no = document.getElementById('search_room_no').value;
+
+    if (!room_no) {
+      alert('Please enter Room Number!');
+      return;
+    }
+
+    fetch(`http://localhost:3000/room/${room_no}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data) {
+          const table = document.getElementById('roomTable');
+          const tbody = table.querySelector('tbody');
+          tbody.innerHTML = `
+            <tr>
+              <td>${data.room_no}</td>
+              <td>${data.room_capacity}</td>
+              <td>${data.current_occ}</td>
+              <td>${data.res_id}</td>
+              <td><button onclick="deleteRoom(${data.room_no})">Delete</button></td>
+            </tr>`;
+          table.style.display = 'block';
+        } else {
+          alert('Room not found!');
+        }
+      });
+  }
+
+  function loadRooms() {
+    fetch('http://localhost:3000/room')
+      .then(res => res.json())
+      .then(data => {
+        const table = document.getElementById('roomTable');
+        const tbody = table.querySelector('tbody');
+        tbody.innerHTML = '';
+        data.forEach(room => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${room.room_no}</td>
+              <td>${room.room_capacity}</td>
+              <td>${room.current_occ}</td>
+              <td>${room.res_id || ''}</td>
+              <td><button onclick="deleteRoom(${room.room_no})">Delete</button></td>
+            </tr>`;
+        });
+        table.style.display = 'block';
+      });
+  }
+
+  window.onload = loadRooms;
+</script>
+</body>
+</html>
